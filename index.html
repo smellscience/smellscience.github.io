@@ -14,7 +14,7 @@
    TYPE Manrope 800 titles, Manrope 400 text
    LAYOUT laptop: plum band with title and big picture, then graph two-thirds and card one-third; phone: stacked */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141017);--ink:light-dark(#1d1724,#efeaf3);--mut:light-dark(#5d5566,#b3aabb);--line:light-dark(#e4dfe8,#332b3a);--panel:light-dark(#f7f3f8,#1d1721);--plum:light-dark(#4f2345,#2b1427);--on:#fff;--rose:#d6336c;
---b-predicts:#d6336c;--b-linked:#1c7ed6;--b-accuracy:#e8590c;--b-mouse:#7950f2;--b-method:#0c8599;--b-background:#868e96;--b-company:#5c5f66}
+--b-predicts:#d6336c;--b-linked:#1c7ed6;--b-accuracy:#e8590c;--b-mouse:#7950f2;--b-method:#0c8599;--b-background:#868e96;--b-company:#5c5f66;--b-lab:#2f9e44}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px}
@@ -185,7 +185,9 @@ function draw(){
   D.studies.forEach(s=>{const[x,y]=P[s.id],right=x>=cx;const cls=['n',sel===s.id?'sel':'',(!vis(s)||!hl.has(s.id))?'dim':''].join(' ');
     n+=`<g class="${cls}" data-id="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(s.short)}"><circle cx="${x}" cy="${y}" r="${sel===s.id?9:7}" fill="${col(s.badge)}"/><circle cx="${x}" cy="${y}" r="16" fill="transparent"/>${narrow?'':`<text x="${x+(right?12:-12)}" y="${y+4}" text-anchor="${right?'start':'end'}">${esc(s.short)}</text>`}</g>`;});
   D.concepts.forEach(c=>{const[x,y]=P[c.id],big=c===center,r=big?16:10;const cls=['n',sel===c.id?'sel':'',hl.has(c.id)?'':'dim'].join(' ');
-    const lab=narrow&&!big?'':`<text x="${x}" y="${big?y-r-10:y+r+16}" text-anchor="middle" style="font-weight:${big?800:600};font-size:${big?15:13}px">${esc(big?c.title:c.label)}</text>`;
+    // The two ring labels at the top and at the bottom would collide, so they grow away from each other.
+    const cos=big?1:Math.cos(ang[c.id]),side=!big&&Math.abs(cos)<.35?Math.sign(cos):0;
+    const lab=narrow&&!big?'':`<text x="${x-side*r}" y="${big?y-r-10:y+r+16}" text-anchor="${side<0?'end':side>0?'start':'middle'}" style="font-weight:${big?800:600};font-size:${big?15:13}px">${esc(big?c.title:c.label)}</text>`;
     n+=`<g class="${cls}" data-id="${esc(c.id)}" tabindex="0" role="button" aria-label="${esc(c.title)}"><circle cx="${x}" cy="${y}" r="${r}" fill="var(--plum)" stroke="var(--rose)" stroke-width="${big?3:2}"/>${lab}</g>`;});
   svg.innerHTML=e+n;
 }
