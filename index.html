@@ -219,13 +219,14 @@ const svg=$('map');
 let hover=null;
 function draw(){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-  const narrow=W<520,cx=W/2,cy=H/2;
+  // Below 740px study names run into the question labels, so only the selected study is named.
+  const narrow=W<520,names=W>=740,cx=W/2,cy=H/2;
   const P={};P[center.id]=[cx,cy];
   const ang={};
   ring.forEach((c,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/ring.length;ang[c.id]=a;P[c.id]=[cx+Math.cos(a)*W*(narrow?.3:.25),cy+Math.sin(a)*H*.3];});
   const anchor=s=>{const cs=s.concepts.filter(c=>c!==center.id);if(!cs.length)return 0;let x=0,y=0;cs.forEach(c=>{x+=Math.cos(ang[c]);y+=Math.sin(ang[c]);});return Math.atan2(y,x);};
   const order=[...D.studies].sort((a,b)=>((anchor(a)+2.5*Math.PI)%(2*Math.PI))-((anchor(b)+2.5*Math.PI)%(2*Math.PI)));
-  const rx=narrow?W/2-18:W/2-120,ry=H/2-26;
+  const rx=names?W/2-120:W/2-18,ry=H/2-26;
   order.forEach((s,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/order.length;P[s.id]=[cx+Math.cos(a)*rx,cy+Math.sin(a)*ry];});
   const act=touched||hover;const hl=act?nbrs(hover||sel):new Set([...D.studies.map(s=>s.id),...D.concepts.map(c=>c.id)]);
   const vis=s=>on.has(s.badge);
@@ -233,11 +234,11 @@ function draw(){
   D.studies.forEach(s=>s.concepts.forEach(c=>{const a=P[s.id],b=P[c],h=act&&hl.has(s.id)&&hl.has(c);e+=`<line class="e${h?' on':''}${vis(s)?'':' dim'}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;}));
   ring.forEach(c=>{const a=P[c.id],h=act&&hl.has(c.id)&&hl.has(center.id);e+=`<line class="e${h?' on':''}" x1="${a[0]}" y1="${a[1]}" x2="${cx}" y2="${cy}"/>`;});
   D.studies.forEach(s=>{const[x,y]=P[s.id],right=x>=cx;const cls=['n',sel===s.id?'sel':'',(!vis(s)||!hl.has(s.id))?'dim':''].join(' ');
-    n+=`<g class="${cls}" data-id="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(s.short)}"><circle cx="${x}" cy="${y}" r="${sel===s.id?9:7}" fill="${col(s.badge)}"/><circle cx="${x}" cy="${y}" r="16" fill="transparent"/>${narrow?'':`<text x="${x+(right?12:-12)}" y="${y+4}" text-anchor="${right?'start':'end'}">${esc(s.short)}</text>`}</g>`;});
+    n+=`<g class="${cls}" data-id="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(s.short)}"><circle cx="${x}" cy="${y}" r="${sel===s.id?9:7}" fill="${col(s.badge)}"/><circle cx="${x}" cy="${y}" r="16" fill="transparent"/>${!names&&(narrow||sel!==s.id)?'':`<text x="${x+(right?-1:1)*(names?-12:12)}" y="${y+4}" text-anchor="${right===names?'start':'end'}">${esc(s.short)}</text>`}</g>`;});
   D.concepts.forEach(c=>{const[x,y]=P[c.id],big=c===center,r=big?16:10;const cls=['n',sel===c.id?'sel':'',hl.has(c.id)?'':'dim'].join(' ');
     // The two ring labels at the top and at the bottom would collide, so they grow away from each other.
     const cos=big?1:Math.cos(ang[c.id]),side=!big&&Math.abs(cos)<.35?Math.sign(cos):0;
-    const lab=narrow&&!big?'':`<text x="${x-side*r}" y="${big?y-r-10:y+r+16}" text-anchor="${side<0?'end':side>0?'start':'middle'}" style="font-weight:${big?800:600};font-size:${big?15:13}px">${esc(big?c.title:c.label)}</text>`;
+    const lab=narrow&&!big?'':`<text x="${x-side*r}" y="${big&&names?y-r-10:y+r+(big?20:16)}" text-anchor="${side<0?'end':side>0?'start':'middle'}" style="font-weight:${big?800:600};font-size:${big?15:13}px">${esc(big?c.title:c.label)}</text>`;
     n+=`<g class="${cls}" data-id="${esc(c.id)}" tabindex="0" role="button" aria-label="${esc(c.title)}"><circle cx="${x}" cy="${y}" r="${r}" fill="var(--plum)" stroke="var(--rose)" stroke-width="${big?3:2}"/>${lab}</g>`;});
   svg.innerHTML=e+n;
 }
